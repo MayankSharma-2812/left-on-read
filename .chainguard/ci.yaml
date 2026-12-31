@@ -1,0 +1,7 @@
+version: 1
+environment:
+  image: cgr.dev/chainguard/git@sha256:8a06c2f0673816ac3985a79b3c0a39517d155f3e0c78cab03357e08145ec32c2
+checks:
+  image-probe:
+    cmd: /usr/bin/git -c safe.directory=/work rev-parse HEAD HEAD^1
+    timeout: 5m
