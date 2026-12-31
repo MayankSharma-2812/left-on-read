@@ -1,6 +1,6 @@
 version: 1
 environment:
-  image: ghcr.io/mayanksharma-2812/left-on-read@sha256:3e68b63b4b87633fcaadd49e48ea629c22db6d0f0b7a3370878ec3b8748790d0
+  image: ghcr.io/mayanksharma-2812/left-on-read@sha256:6c2261771dc3996e624d92af9b8860c109f3c3d9e0dfb4cf87f8129edb7c8402
 checks:
   left-on-read:
     description: Fails when a PR strands saved data or old clients

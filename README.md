@@ -89,7 +89,7 @@ The hosted base comes from `CHAINGUARD_BASE_REVISION`. A flag takes precedence. 
 The [manual workflow](.github/workflows/image.yml) tests the source and publishes Linux amd64 and arm64 images. Git comes from Chainguard's Git image. Each installation pins the artifact in [ci.yaml](.chainguard/ci.yaml). After a release, update the digest in the Check and the PR workflow.
 
 ```text
-ghcr.io/mayanksharma-2812/left-on-read@sha256:3e68b63b4b87633fcaadd49e48ea629c22db6d0f0b7a3370878ec3b8748790d0
+ghcr.io/mayanksharma-2812/left-on-read@sha256:6c2261771dc3996e624d92af9b8860c109f3c3d9e0dfb4cf87f8129edb7c8402
 ```
 
 [Explain the Rust](docs/EXPLAIN.md) · [Replay the demo](demo/SCRIPT.md)
