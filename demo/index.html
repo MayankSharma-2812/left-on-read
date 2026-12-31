@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postform — Print shop</title>
+<link rel="stylesheet" href="shop.css">
+<header><strong>Postform</strong><span id="account"></span><button onclick="reset()">Reset demo</button></header>
+<main>
+<section><p>Studio collection / Paper goods</p><h1>Prints for your walls</h1>
+<div id="gallery"></div></section>
+<aside><h2>Your bag <span id="count"></span></h2>
+<div id="items"></div><div id="total"></div>
+<div id="receipt"></div>
+</aside>
+</main>
+<script src="keys.js"></script>
+<script>
+const products = ["Blue hour", "After sun", "Night shift"]
+const prices = [32,24,36]
+const byId = id => document.getElementById(id)
+function reset(){
+  localStorage.setItem("shopSession","demo")
+  localStorage.setItem("savedCart","[0,1,2]")
+  draw()
+}
+function update(cart){
+  localStorage.setItem("savedCart",JSON.stringify(cart))
+  draw()
+}
+function draw(){
+  const cart=readCart()
+  byId("account").textContent=readSession()?"Signed in as Guest":"Signed out"
+  byId("count").textContent=cart.length
+  byId("gallery").innerHTML=products.map((name,i)=>`<article><div class="poster p${i}" aria-hidden="true"><i></i></div><h3>${name}</h3><p>A3 • $${prices[i]}</p><button onclick="update([...readCart(),${i}])">Add to bag</button></article>`).join("")
+  byId("items").innerHTML=cart.map((id,i)=>`<div class="item"><div class="poster p${id}"><i></i></div><b>${products[id]}</b>$${prices[id]}<button aria-label="Remove ${products[id]}" onclick="update(readCart().filter((_,index)=>index!==${i}))">×</button></div>`).join("")||"<p>Your bag is empty.</p>"
+  byId("total").textContent="Subtotal    $"+cart.reduce((a,id)=>a+prices[id],0)
+  byId("receipt").textContent=cart.length?"✓✓   Bag restored":"No saved items found"
+}
+draw()
+</script>
+</html>

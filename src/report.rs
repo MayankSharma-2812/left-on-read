@@ -24,6 +24,40 @@ pub fn print(report: &Report, format: Format) {
         );
         return;
     }
+    if matches!(format, Format::Text) {
+        println!("{} • Left on Read", report.verdict);
+        for finding in &report.findings {
+            let at = finding.replacement.as_ref().unwrap_or(&finding.old);
+            let replacement = finding
+                .replacement
+                .as_ref()
+                .map(|r| safe(&r.name))
+                .unwrap_or_else(|| "removed".into());
+            println!(
+                "\n{}  {}:{}  {}  {} → {}\n{}\n    {}",
+                finding.severity,
+                safe(&at.file),
+                at.line,
+                at.surface,
+                safe(&finding.old.name),
+                replacement,
+                finding.affected,
+                safe(&finding.fix)
+                    .replace("%3A", ":")
+                    .replace("::", "%3A%3A")
+            );
+        }
+        for entry in &report.ignored {
+            println!("Intentional removal • {}", safe(entry));
+        }
+        for warning in &report.warnings {
+            println!("Review • {}", safe(warning));
+        }
+        if report.verdict == "PASS" {
+            println!("No lost reads detected.");
+        }
+        return;
+    }
     let mut summary = format!("## {} • Left on Read\n\n", report.verdict);
     if !report.findings.is_empty() {
         let groups: std::collections::BTreeSet<_> =

@@ -21,6 +21,7 @@ struct Args {
 #[derive(Clone, Copy, ValueEnum)]
 enum Format {
     Text,
+    Sandbox,
     Json,
 }
 type Files = BTreeMap<String, String>;
@@ -50,7 +51,11 @@ fn run(args: Args) -> Result<u8, String> {
         extract::scan(&after),
         after.get(".leftonreadignore"),
     )?;
-    report::print(&report, args.format);
+    let format = match args.format {
+        Format::Text if std::env::var_os("CHAINGUARD_BASE_REVISION").is_some() => Format::Sandbox,
+        other => other,
+    };
+    report::print(&report, format);
     Ok(if report.blocking() { 1 } else { 0 })
 }
 fn main() -> std::process::ExitCode {

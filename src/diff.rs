@@ -104,7 +104,15 @@ pub fn compare(
         exceptions.insert((surface, name));
         ignored.push(line.to_string());
     }
-    let after_parse_error = !after.warnings.is_empty();
+    let incomplete: BTreeSet<_> = after
+        .warnings
+        .iter()
+        .filter_map(|w| {
+            w.strip_prefix("Parse error in ")?
+                .strip_suffix(". Review reads manually.")
+                .map(str::to_owned)
+        })
+        .collect();
     let mut warnings = before.warnings;
     warnings.extend(after.warnings);
     let mut current = BTreeMap::new();
@@ -180,7 +188,7 @@ pub fn compare(
                 old.name.replace(|c: char| c.is_ascii_digit(), "")
                     == r.name.replace(|c: char| c.is_ascii_digit(), "")
             });
-        let warn = after_parse_error
+        let warn = incomplete.contains(&old.file)
             || !depends(old)
             || weak
             || cache

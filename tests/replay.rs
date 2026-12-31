@@ -72,7 +72,7 @@ fn fixtures() {
             ))
         }
         if case.ends_with("injection") {
-            let out = run(&["--base", "HEAD^"]);
+            let out = run(&["--base", "HEAD^", "--format", "sandbox"]);
             let s = String::from_utf8(out.stdout).unwrap();
             assert_eq!(s.matches("::error ").count(), 1);
             assert_eq!(s.matches("::sandbox-summary::").count(), 1);

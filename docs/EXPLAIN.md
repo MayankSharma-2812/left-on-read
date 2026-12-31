@@ -7,3 +7,6 @@ Rayon splits files between workers. Each parser owns its tree. A Node borrows a 
 
 ## Calls and results
 A lifetime ties a detected argument to the syntax tree it came from. Returning Vec allows one multiGet call to describe several saved names. The diff owns its results so it can outlive the trees. BTreeSet tracks exact exceptions and expiring keys. A read outranks a write. A delete alone cannot recover a value. Serde produces machine-readable data without constructing JSON by hand.
+
+## Verdict and output
+A BTreeMap collapses duplicate keys across the whole repo. For events we compare each direction so a publisher alone cannot stand in for a listener. A parse error downgrades a loss in that file. A separate broken file no longer suppresses a known rename. Warnings exit zero. Blocking changes exit one. Missing history exits two. Serialize derives the code for JSON. The sandbox formatter escapes control characters before printing a command.

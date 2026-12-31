@@ -1,0 +1,17 @@
+name: Saved state
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare saved names with the base
+        env:
+          CHAINGUARD_BASE_REVISION: ${{ github.event.pull_request.base.sha }}
+        run: |
+          docker run --rm --network none -v "$GITHUB_WORKSPACE:/work:ro" -w /work -e CHAINGUARD_BASE_REVISION ghcr.io/mayanksharma-2812/left-on-read@sha256:3e68b63b4b87633fcaadd49e48ea629c22db6d0f0b7a3370878ec3b8748790d0

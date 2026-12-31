@@ -1,7 +1,8 @@
 version: 1
 environment:
-  image: cgr.dev/chainguard/git@sha256:8a06c2f0673816ac3985a79b3c0a39517d155f3e0c78cab03357e08145ec32c2
+  image: ghcr.io/mayanksharma-2812/left-on-read@sha256:3e68b63b4b87633fcaadd49e48ea629c22db6d0f0b7a3370878ec3b8748790d0
 checks:
-  image-probe:
-    cmd: /usr/bin/git -c safe.directory=/work rev-parse HEAD HEAD^1
+  left-on-read:
+    description: Fails when a PR strands saved data or old clients
+    cmd: /usr/bin/left-on-read
     timeout: 5m

@@ -1,0 +1,36 @@
+/* Hallmark • Read receipt, a print shop on warm paper */
+/* Critique: make the cart state as visible as the prints. */
+:root{color-scheme:light dark;--paper:light-dark(#f7f5ee,#181a1c);--ink:light-dark(#171916,#fffbee);--blue:light-dark(#1846c1,#92b5ff);--edge:light-dark(#d2d0c7,#424244);--ivory:#fbeacf;--orange:#fd5834;--navy:#0d2544;--cobalt:#194bd6;--moon:#ffc851;--face:Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{background:var(--paper);color:var(--ink);margin:auto;max-width:1480px;padding:0 5%;font:16px var(--face)}
+header,main,.item,h2{display:flex;align-items:center;gap:18px}
+header{height:92px;border-bottom:1px solid var(--edge)}
+strong{font-size:34px;letter-spacing:-2px;margin-right:auto}
+button{background:none;color:inherit;font:inherit;border:1px solid var(--edge);border-radius:30px;cursor:pointer;padding:10px 18px}
+button:hover{background:var(--ink);color:var(--paper)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+main{align-items:flex-start;gap:6%;margin:6% 0}
+section{flex:1;min-width:0}
+h1{font-size:clamp(38px,5vw,80px);margin:12px 0 42px;letter-spacing:-.055em;overflow-wrap:break-word;min-width:0}
+#gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%}
+.poster{aspect-ratio: .73;background:var(--ivory);position:relative;overflow:hidden;box-shadow:0 6px 12px #1112}
+.poster i,.poster:before,.poster:after{content:"";position:absolute}
+.p0 i{inset:7%;background:repeating-radial-gradient(ellipse at 50% 100%,var(--cobalt) 0 5%,var(--ivory) 5.3% 8%);clip-path:ellipse(50% 88% at 50% 100%)}
+.p1{background:var(--orange)}
+.p1:before{inset:11% 12% 33%;border-radius:50%;background:var(--moon)}
+.p1 i{inset:39% 0 0;background:repeating-linear-gradient(var(--orange) 0 5%,var(--navy) 5% 9%);transform:skewY(-14deg)}
+.p2{background:var(--navy)}
+.p2 i{inset:12% 12% 32%;border-radius:50%;background:var(--ivory)}
+.p2:after{inset:41% -15% -20%;border-radius:50%;background:var(--cobalt);box-shadow:26px 36px var(--navy),53px 74px var(--orange)}
+h3{margin-bottom:4px}
+p{margin:0 0 16px}
+aside{width:32%;border-left:1px solid var(--edge);padding-left:4%}
+h2{margin:12px 0 25px;font-size:32px;letter-spacing:-1px;justify-content:space-between}
+.item{border-top:1px solid var(--edge);padding:18px 0;gap:12px}
+.item .poster{width:46px}
+.item b{flex:1}
+.item button{border:0;padding:6px;font-size:22px}
+#total{border-top:2px solid;padding-top:22px;font-weight:bold;white-space:pre;font-size:21px}
+#receipt{color:var(--blue);margin-top:24px}
+@media(max-width:850px){main{flex-direction:column-reverse;gap:45px}aside,section{width:100%;border:0;padding:0}header{flex-wrap:wrap;height:auto;padding:20px 0;font-size:14px}#gallery{grid-template-columns:minmax(0,1fr);gap:28px}}
