@@ -1,43 +1,92 @@
 # Left on Read
 
-**You can redeploy your code. You can't redeploy your users' saved data.**
+A **Chainguard Check** that flags pull requests that drop the last read of a saved key, cookie, event or queue name. It compares two Git commits offline, without running your app.
 
-The [print shop PR](https://github.com/MayankSharma-2812/left-on-read/pull/1) changed two strings. A fresh browser passed the smoke test. A returning shopper lost a $92 cart and a guest session. Left on Read pointed to the missing reads and passed once the author added fallbacks.
+[Try the demo](#the-92-cart) · [Install](#install) · [Run locally](#run-locally) · [Developer test report](docs/qa/README.md) · [All 33 cases](docs/qa/FIXTURES.md)
+
+## The $92 cart
+
+In [PR #1](https://github.com/MayankSharma-2812/left-on-read/pull/1), we deliberately renamed two storage keys in a print shop. The fresh-session smoke test passed on both commits. Then we reloaded the same Chromium tab with a returning shopper’s cart.
+
+| Build | What the shopper saw | Left on Read |
+|---|---|---|
+| Original | Guest session, 3 prints, $92 | Comparison base |
+| Rename the cart and session keys | Signed out, empty cart, $0 | **FAIL** · 2 missing reads |
+| Add fallback reads | Guest session, 3 prints, $92 | **PASS** · 0 findings |
+
+The original values stayed in the browser. One extra lookup per key brought them back.
+
+```diff
+- const saved = localStorage.getItem("saved_cart")
++ const saved = localStorage.getItem("saved_cart") ?? localStorage.getItem("savedCart")
+```
 
 [Watch the demo](https://github.com/MayankSharma-2812/left-on-read/raw/main/demo/left-on-read.mp4) · [Failing run](https://github.com/MayankSharma-2812/left-on-read/actions/runs/52926529292) · [Passing run](https://github.com/MayankSharma-2812/left-on-read/actions/runs/52926606984)
 
-![Terminal results for the rename and the recovery](docs/media/results.png)
+![The CLI identifies the old cart and session keys, suggests fallback reads, and passes the repair](docs/media/results.png)
+
+Replay both commits from a full clone with Git and Rust installed. The script compares each commit to the same base and checks for exit 1 followed by exit 0.
+
+```sh
+git clone https://github.com/MayankSharma-2812/left-on-read.git
+cd left-on-read
+./demo/replay.sh
+```
+
+[Run the shop in your browser](demo/SCRIPT.md) · [Inspect the saved browser state](docs/qa/evidence/browser.json)
 
 ## Install
 
-With [Chainguard Checks](https://www.chainguard.dev/docs/chainguard/checks/getting-started) enabled, copy [this YAML file](.chainguard/ci.yaml) into your repo and commit it. Choose the destination that matches your current layout.
+Enable [Chainguard Checks](https://www.chainguard.dev/docs/chainguard/checks/getting-started) for the target repository. Copy [one YAML file](.chainguard/ci.yaml) to the matching destination.
 
-| Current layout | Save as |
+| Current setup | Destination |
 |---|---|
-| No Checks yet | `.chainguard/ci.yaml` |
-| Existing `.chainguard/ci.yaml` | `.chainguard/left-on-read.yaml` |
-| Existing `.chainguard/ci/` | `.chainguard/ci/left-on-read.yaml` |
+| First Check | `.chainguard/ci.yaml` |
+| Already have `.chainguard/ci.yaml` | `.chainguard/left-on-read.yaml` |
+| Already have `.chainguard/ci/` | `.chainguard/ci/left-on-read.yaml` |
 
-For an unconfigured repository, from its root:
+For a repository with no existing Checks, run these commands from its root. The guard stops the download if a configuration already exists.
 
 ```sh
-mkdir -p .chainguard
-curl -fsSL https://raw.githubusercontent.com/MayankSharma-2812/left-on-read/main/.chainguard/ci.yaml -o .chainguard/ci.yaml
-chainctl checks validate .
+(
+  set -eu
+  mkdir -p .chainguard
+  if [ -e .chainguard/ci.yaml ] || [ -d .chainguard/ci ]; then
+    echo "Existing configuration found. Use the table above."
+    exit 1
+  fi
+  curl -fsSL https://raw.githubusercontent.com/MayankSharma-2812/left-on-read/main/.chainguard/ci.yaml -o .chainguard/ci.yaml
+  chainctl checks validate .
+)
 ```
 
-Run [the install smoke test](docs/install-test.sh) with Docker and chainctl to reproduce all three layouts. It compares two synthetic commits offline and asserts that the image catches the lost read.
+Commit the file and open a pull request. Look for **Chainguard Checks (presubmit)** on the Checks tab. The pinned image includes Git and the detector. The job needs no network access or project dependencies.
 
-Open a pull request to run it. Keep the image environment in its own file. An image already contains everything the Check runs. The GitHub Actions workflow here is a separate way to exercise the image on the demo PR.
+[Verify all three layouts](docs/install-test.sh) · [Troubleshoot setup](docs/qa/REPRODUCE.md)
+
+## Run locally
+
+Build the Rust binary in this clone. Run it from the repository you want to inspect. Both revisions must be available locally.
+
+```sh
+cargo build --locked --release
+scanner="$PWD/target/release/left-on-read"
+"$scanner" --base HEAD~1
+"$scanner" --base HEAD~1 --head HEAD --format json
+```
+
+The CLI compares committed snapshots and defaults to `HEAD`. Pass `--base` to override `CHAINGUARD_BASE_REVISION`. Uncommitted edits stay outside the comparison.
+
+| Verdict | Exit | What to do |
+|---|---:|---|
+| PASS | 0 | No lost reads detected. Review any intentional exceptions. |
+| WARN | 0 | Review the unresolved name, expiry or syntax warning. |
+| FAIL | 1 | Restore the reader, migrate the data or document an intentional removal. |
+| Tool error | 2 | Check the revisions and Git access before retrying. |
 
 ## What it catches
 
-```diff
-- localStorage.getItem("savedCart")
-+ localStorage.getItem("saved_cart")
-```
-
-The base still reads a name. The proposed commit has dropped its last reader. A delete or a write alone leaves that data stranded.
+Git streams the base and head trees to a Rust binary. Tree-sitter parses files in parallel. The detector resolves simple constants and relative imports, then compares names across files. A reader can move between files. A write or deletion alone cannot recover an old value.
 
 | Surface | Examples |
 |---|---|
@@ -49,16 +98,28 @@ The base still reads a name. The proposed commit has dropped its last reader. A 
 
 ## Fix a finding
 
-Read the new value first. Preserve an empty string by using a nullish fallback.
+1. Check the original reader and the suggested replacement. Confirm they refer to the same app, storage scope and value format.
+2. Read the new key first and fall back to the old key when the new one is missing. For a permanent migration, verify the new write before deleting the original. Zustand needs the old storage name to find the data before a version migration can run.
+3. Reload with state created by the previous build. Change the value, reload again and confirm the edit survives. For events and queues, keep old listeners or workers available until older clients and pending jobs retire.
 
-```js
-const saved = localStorage.getItem("saved_cart") ?? localStorage.getItem("savedCart")
-const cart = JSON.parse(saved ?? "[]")
+For an intentional retirement, add an entry to `.leftonreadignore` in the repository root. Give the exact surface, a space-free name and a reason. The report lists each exception.
+
+```text
+localStorage tourCompleted retired after the onboarding redesign
 ```
 
-A migration can read the old value, verify the write under its new name, then remove the original. Zustand needs the old storage name to find the data before its version migration runs. Keep old event listeners and queued workers available until their clients or jobs retire.
+## Verification
 
-Intentional removals belong in the root `.leftonreadignore` with an exact surface, a space-free name and a reason, one per line. Example: `localStorage tourCompleted retired after the onboarding redesign`. Review the exceptions in the summary.
+| Evidence | Result |
+|---|---|
+| [Git fixtures](docs/qa/FIXTURES.md) | 33 of 33 matched their expected verdict, including deliberate failures |
+| [Chromium replay](docs/qa/evidence/browser.json) | Eight checkpoints passed, including edits to the restored cart |
+| [PR checks](https://github.com/MayankSharma-2812/left-on-read/pull/1/checks) | GitHub Actions failed then passed. Hosted Chainguard verified the fixed commit. |
+| [History replay](docs/HISTORY.md) | 75 comparisons across five repositories produced 196 warning occurrences and zero lost-name findings |
+
+The history sample yielded no positive predictions, and the changes lack complete labels. Precision and recall remain unmeasured. The [developer report](docs/qa/README.md) includes timings and six boundary cases, including two missed breaks and a false alarm.
+
+[Repeat the tests](docs/qa/REPRODUCE.md) · [Inspect the evidence](docs/qa/evidence) · [Understand the Rust](docs/EXPLAIN.md)
 
 ## Limits
 
@@ -68,35 +129,15 @@ Intentional removals belong in the root `.leftonreadignore` with an exact surfac
 - Socket.IO named events have direction. Raw WebSocket message payloads, arbitrary queue routing and stored value schemas need separate review. Tests, mocks, generated code and build outputs are skipped.
 - The scanner needs both Git commits. It reads committed files only. A relevant blob above 16 MiB stops the run. Check logs can include names from source, so use synthetic keys for demonstrations.
 
-## Results
+## Release image
 
-I replayed 75 changes across five repositories. The scanner produced 196 warning occurrences and zero lost-name findings. The sample yielded zero true positives and zero false positives. Precision is undefined with no positive predictions. [Review the revisions and ten separate rename examples](docs/HISTORY.md).
-
-The Git fixture suite has 33 cases. It expects 15 blocks, 8 warnings, 9 clean passes and one missing-base error. [Fixture cases](tests/fixtures) · [History replay](docs/HISTORY.md)
-
-## How it works
-
-Git lists two trees and streams blobs to the Rust process. Rayon parses files in parallel with Tree-sitter. The detector resolves simple constants and compares dependencies across the repository, so moving a file keeps its saved names alive. It never starts the target app. It runs offline.
-
-```sh
-cargo build --release --locked
-target/release/left-on-read --base origin/main
-target/release/left-on-read --base HEAD~1 --head HEAD --format json
-```
-
-The hosted base comes from `CHAINGUARD_BASE_REVISION`. A flag takes precedence. Exit codes are 0 for pass or warning, 1 for lost reads and 2 for tool errors. The Check prints sandbox Markdown and up to 50 annotations. JSON includes the full findings.
-
-The [manual workflow](.github/workflows/image.yml) tests the source and publishes Linux amd64 and arm64 images. Git comes from Chainguard's Git image. Each installation pins the artifact in [ci.yaml](.chainguard/ci.yaml). After a release, update the digest in the Check and the PR workflow.
+The [image workflow](.github/workflows/image.yml) runs the checks and publishes Linux amd64 and arm64 builds. The [Chainguard config](.chainguard/ci.yaml) and [demo workflow](.github/workflows/compatibility.yml) pin this image by digest.
 
 ```text
 ghcr.io/mayanksharma-2812/left-on-read@sha256:6c2261771dc3996e624d92af9b8860c109f3c3d9e0dfb4cf87f8129edb7c8402
 ```
 
-[Explain the Rust](docs/EXPLAIN.md) · [Replay the demo](demo/SCRIPT.md)
-
-## Where this fits
-
-A schema migration test can verify the shape of a saved cart once it loads. An API compatibility test can verify the checkout endpoint. This Check asks whether the deployed shop can still find that cart in the first place.
+After publishing a new build, update both pins and rerun the [installation test](docs/install-test.sh).
 
 ## Licence and credits
 

@@ -1,0 +1,231 @@
+{
+  "source": "fe38965aec3abb16535b24faa7c0d29d78355c87",
+  "demo": [
+    {
+      "base": "82b09221ce55fd50ba9201cb4bd311cb74c74af4",
+      "head": "67fb6eade8858045a0285b760712ea1d06773608",
+      "exit": 1,
+      "freshBrowserSmoke": "pass",
+      "verdict": "FAIL",
+      "findings": [
+        {
+          "severity": "error",
+          "old": {
+            "surface": "localStorage",
+            "name": "savedCart",
+            "operation": "read",
+            "file": "demo/keys.js",
+            "line": 2,
+            "confidence": "exact",
+            "ttl": false
+          },
+          "replacement": {
+            "surface": "localStorage",
+            "name": "saved_cart",
+            "operation": "read",
+            "file": "demo/keys.js",
+            "line": 2,
+            "confidence": "exact",
+            "ttl": false
+          },
+          "affected": "Returning users with saved state",
+          "fix": "localStorage.getItem(\"saved_cart\") ?? localStorage.getItem(\"savedCart\")"
+        },
+        {
+          "severity": "error",
+          "old": {
+            "surface": "localStorage",
+            "name": "shopSession",
+            "operation": "read",
+            "file": "demo/keys.js",
+            "line": 6,
+            "confidence": "exact",
+            "ttl": false
+          },
+          "replacement": {
+            "surface": "localStorage",
+            "name": "shop_session",
+            "operation": "read",
+            "file": "demo/keys.js",
+            "line": 6,
+            "confidence": "exact",
+            "ttl": false
+          },
+          "affected": "Returning users with saved state",
+          "fix": "localStorage.getItem(\"shop_session\") ?? localStorage.getItem(\"shopSession\")"
+        }
+      ],
+      "warnings": [],
+      "ignored": []
+    },
+    {
+      "base": "82b09221ce55fd50ba9201cb4bd311cb74c74af4",
+      "head": "e39ba50e8ba59094856bc7e7b5ae683a6965a093",
+      "exit": 0,
+      "freshBrowserSmoke": "pass",
+      "verdict": "PASS",
+      "findings": [],
+      "warnings": [],
+      "ignored": []
+    }
+  ],
+  "smoke": {
+    "version": "left-on-read 0.1.0",
+    "bulkFindings": 180,
+    "annotations": 50,
+    "summaryBytes": 52220,
+    "fullReportOnStderr": true
+  },
+  "timings": [
+    {
+      "filesPerRevision": 10,
+      "trial": 1,
+      "ms": 33.58
+    },
+    {
+      "filesPerRevision": 10,
+      "trial": 2,
+      "ms": 35.97
+    },
+    {
+      "filesPerRevision": 10,
+      "trial": 3,
+      "ms": 33.71
+    },
+    {
+      "filesPerRevision": 10,
+      "trial": 4,
+      "ms": 34.48
+    },
+    {
+      "filesPerRevision": 10,
+      "trial": 5,
+      "ms": 31.71
+    },
+    {
+      "filesPerRevision": 10,
+      "trial": 6,
+      "ms": 31.43
+    },
+    {
+      "filesPerRevision": 10,
+      "trial": 7,
+      "ms": 31.19
+    },
+    {
+      "filesPerRevision": 10,
+      "trial": 8,
+      "ms": 34.13
+    },
+    {
+      "filesPerRevision": 10,
+      "trial": 9,
+      "ms": 33.39
+    },
+    {
+      "filesPerRevision": 10,
+      "trial": 10,
+      "ms": 34.99
+    },
+    {
+      "filesPerRevision": 100,
+      "trial": 1,
+      "ms": 117.02
+    },
+    {
+      "filesPerRevision": 100,
+      "trial": 2,
+      "ms": 111.55
+    },
+    {
+      "filesPerRevision": 100,
+      "trial": 3,
+      "ms": 109.78
+    },
+    {
+      "filesPerRevision": 100,
+      "trial": 4,
+      "ms": 105.12
+    },
+    {
+      "filesPerRevision": 100,
+      "trial": 5,
+      "ms": 107.3
+    },
+    {
+      "filesPerRevision": 100,
+      "trial": 6,
+      "ms": 119.31
+    },
+    {
+      "filesPerRevision": 100,
+      "trial": 7,
+      "ms": 110.21
+    },
+    {
+      "filesPerRevision": 100,
+      "trial": 8,
+      "ms": 112.76
+    },
+    {
+      "filesPerRevision": 100,
+      "trial": 9,
+      "ms": 97.25
+    },
+    {
+      "filesPerRevision": 100,
+      "trial": 10,
+      "ms": 92.68
+    },
+    {
+      "filesPerRevision": 500,
+      "trial": 1,
+      "ms": 395.42
+    },
+    {
+      "filesPerRevision": 500,
+      "trial": 2,
+      "ms": 419.86
+    },
+    {
+      "filesPerRevision": 500,
+      "trial": 3,
+      "ms": 406.63
+    },
+    {
+      "filesPerRevision": 500,
+      "trial": 4,
+      "ms": 393.07
+    },
+    {
+      "filesPerRevision": 500,
+      "trial": 5,
+      "ms": 415.32
+    },
+    {
+      "filesPerRevision": 500,
+      "trial": 6,
+      "ms": 407.53
+    },
+    {
+      "filesPerRevision": 500,
+      "trial": 7,
+      "ms": 408.91
+    },
+    {
+      "filesPerRevision": 500,
+      "trial": 8,
+      "ms": 406.41
+    },
+    {
+      "filesPerRevision": 500,
+      "trial": 9,
+      "ms": 398.29
+    },
+    {
+      "filesPerRevision": 500,
+      "trial": 10,
+      "ms": 404.36
+    }
+  ]
+}

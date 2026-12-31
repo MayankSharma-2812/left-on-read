@@ -1,0 +1,64 @@
+{
+  "chromium": "158.0.8127.0",
+  "stages": [
+    {
+      "stage": "Fresh",
+      "commit": "82b09221ce55fd50ba9201cb4bd311cb74c74af4",
+      "account": "Signed out",
+      "items": 0,
+      "total": 0
+    },
+    {
+      "stage": "Seed",
+      "commit": "82b09221ce55fd50ba9201cb4bd311cb74c74af4",
+      "account": "Signed in as Guest",
+      "items": 3,
+      "total": 92
+    },
+    {
+      "stage": "Rename",
+      "commit": "67fb6eade8858045a0285b760712ea1d06773608",
+      "account": "Signed out",
+      "items": 0,
+      "total": 0
+    },
+    {
+      "stage": "Fallback",
+      "commit": "e39ba50e8ba59094856bc7e7b5ae683a6965a093",
+      "account": "Signed in as Guest",
+      "items": 3,
+      "total": 92
+    },
+    {
+      "stage": "Remove and reload",
+      "commit": "e39ba50e8ba59094856bc7e7b5ae683a6965a093",
+      "account": "Signed in as Guest",
+      "items": 2,
+      "total": 60
+    },
+    {
+      "stage": "Add and reload",
+      "commit": "e39ba50e8ba59094856bc7e7b5ae683a6965a093",
+      "account": "Signed in as Guest",
+      "items": 3,
+      "total": 92
+    },
+    {
+      "stage": "New values take precedence",
+      "commit": "e39ba50e8ba59094856bc7e7b5ae683a6965a093",
+      "account": "Signed out",
+      "items": 1,
+      "total": 24
+    },
+    {
+      "stage": "Clear",
+      "commit": "e39ba50e8ba59094856bc7e7b5ae683a6965a093",
+      "account": "Signed out",
+      "items": 0,
+      "total": 0
+    }
+  ],
+  "storageUnchangedAcrossDeploys": true,
+  "overflowAt390": false,
+  "pageErrors": []
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "case": "Unrelated app keeps the same key",
+    "before": {
+      "store/app.ts": "localStorage.getItem(\"cart\")",
+      "admin/app.ts": "localStorage.getItem(\"cart\")"
+    },
+    "after": {
+      "store/app.ts": "localStorage.getItem(\"bag\")",
+      "admin/app.ts": "localStorage.getItem(\"cart\")"
+    },
+    "risk": true,
+    "verdict": "PASS",
+    "warnings": []
+  },
+  {
+    "case": "Old read is unreachable",
+    "before": {
+      "app.ts": "localStorage.getItem(\"cart\")"
+    },
+    "after": {
+      "app.ts": "localStorage.getItem(\"bag\"); if(false){localStorage.getItem(\"cart\")}"
+    },
+    "risk": true,
+    "verdict": "PASS",
+    "warnings": []
+  },
+  {
+    "case": "Helper reads the old key",
+    "before": {
+      "app.ts": "localStorage.getItem(\"cart\")"
+    },
+    "after": {
+      "app.ts": "function load(k:string){return localStorage.getItem(k)}; load(\"cart\")"
+    },
+    "risk": false,
+    "verdict": "FAIL",
+    "warnings": [
+      "app.ts:1 \u2022 Unresolved localStorage name k"
+    ]
+  },
+  {
+    "case": "Value format changes under same name",
+    "before": {
+      "app.ts": "localStorage.getItem(\"cart\")"
+    },
+    "after": {
+      "app.ts": "JSON.parse(localStorage.getItem(\"cart\") ?? \"[]\")"
+    },
+    "risk": true,
+    "verdict": "PASS",
+    "warnings": []
+  },
+  {
+    "case": "Fallback uses the old key",
+    "before": {
+      "app.ts": "localStorage.getItem(\"cart\")"
+    },
+    "after": {
+      "app.ts": "localStorage.getItem(\"bag\") ?? localStorage.getItem(\"cart\")"
+    },
+    "risk": false,
+    "verdict": "PASS",
+    "warnings": []
+  },
+  {
+    "case": "Last reader removed",
+    "before": {
+      "app.ts": "localStorage.getItem(\"cart\")"
+    },
+    "after": {
+      "app.ts": "localStorage.getItem(\"bag\")"
+    },
+    "risk": true,
+    "verdict": "FAIL",
+    "warnings": []
+  }
+]
