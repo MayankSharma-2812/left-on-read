@@ -10,3 +10,9 @@ A lifetime ties a detected argument to the syntax tree it came from. Returning V
 
 ## Verdict and output
 A BTreeMap collapses duplicate keys across the whole repo. For events we compare each direction so a publisher alone cannot stand in for a listener. A parse error downgrades a loss in that file. A separate broken file no longer suppresses a known rename. Warnings exit zero. Blocking changes exit one. Missing history exits two. Serialize derives the code for JSON. The sandbox formatter escapes control characters before printing a command.
+
+## Running your own defence
+
+Start at the fixture test. It builds two commits, invokes the real executable and compares the process status and JSON verdict. Run demo/replay.sh and trace the cart key from the file reader into the diff. The fallback succeeds because either side of a nullish expression is visited by the parser. That is syntactic evidence, so a reviewer still needs to check the runtime branch.
+
+The build container has the compiler. COPY --from transfers the compiled executable to the smaller Git image. The Git configuration trusts the single mounted /work path. SHA-256 pins the manifest selected by the Check. Validation checks YAML locally. A no-network Docker run verifies the mounted repository locally. Only a hosted result proves that the organization's VM started it.
