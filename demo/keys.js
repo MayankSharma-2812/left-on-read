@@ -1,7 +1,7 @@
 function readCart() {
-  return JSON.parse(localStorage.getItem("savedCart") ?? "[]")
+  return JSON.parse(localStorage.getItem("saved_cart") ?? "[]")
 }
 
 function readSession() {
-  return localStorage.getItem("shopSession")
+  return localStorage.getItem("shop_session")
 }
